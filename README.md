@@ -52,7 +52,31 @@ Webcam → MediaPipe FaceMesh → Eye ROI → CNN → Blink FSM → Morse → Ch
 
 ## Installation & Setup
 
-### Prerequisites
+### Option 1: Standalone Windows Executable *(Recommended)*
+
+No Python installation required.
+
+1. Go to the [**Releases**](https://github.com/Prateek-845/BlinkSpeak/releases/latest) page.
+2. Download `BlinkSpeak.zip`.
+3. Extract the folder — keep all contents together.
+4. Double-click `BlinkSpeak.exe`.
+
+**Package contents:**
+```
+BlinkSpeak/
+├── BlinkSpeak.exe              # Main executable
+├── common_words.txt            # English dictionary for autocomplete
+├── results/tuning_results/     # Trained CNN weights (.pth)
+└── _internal/                  # Bundled libraries (do not delete)
+```
+
+> The first launch takes 10–15 seconds while the CNN initialises. A terminal window shows loading progress — wait for **"System Ready!"** before blinking.
+
+---
+
+### Option 2: Developer Setup (Python)
+
+#### Prerequisites
 
 - **Python 3.9 – 3.11** (Python 3.12+ has known MediaPipe compatibility issues on Windows)
 - A webcam

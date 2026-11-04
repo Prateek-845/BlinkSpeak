@@ -13,7 +13,10 @@ processed_dataset/
 # PyInstaller Build Files
 build/
 dist/
+# Track BlinkSpeak.spec but ignore any auto-generated spec files
 *.spec
+!BlinkSpeak.spec
 
 # Local Output Files
 output.txt
+BlinkSpeak.spec

@@ -1,6 +1,13 @@
+import sys
 import os
 import re
 import urllib.request
+
+# Resolve the base directory whether running as a script or PyInstaller bundle.
+if getattr(sys, 'frozen', False):
+    BASE_DIR = os.path.dirname(sys.executable)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 class _TrieNode:
@@ -153,7 +160,7 @@ BIGRAMS = {
 
 class SmartPredictor:
     def __init__(self):
-        self.dict_file = "common_words.txt"
+        self.dict_file = os.path.join(BASE_DIR, "common_words.txt")
         self.trie = _Trie()
         self._load_dictionary()
         print("[SmartPredictor] Ready.")

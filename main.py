@@ -1,3 +1,5 @@
+import sys
+import os
 import cv2
 import torch
 import mediapipe as mp
@@ -8,8 +10,13 @@ from blink_predictor import SmartPredictor
 from audio_utils import setup_audio, start_tts_thread, speak_text_async
 from vision_utils import load_vision_model, preprocess_eye, get_eye_roi
 
-MODEL_PATH = "./results/tuning_results/best_hyper_model.pth"
-OUTPUT_FILE = "output.txt"
+if getattr(sys, 'frozen', False):
+    BASE_DIR = os.path.dirname(sys.executable)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+MODEL_PATH = os.path.join(BASE_DIR, "results", "tuning_results", "best_hyper_model.pth")
+OUTPUT_FILE = os.path.join(BASE_DIR, "output.txt")
 
 THRESHOLD_CLOSE, THRESHOLD_OPEN = 0.40, 0.60
 MIN_INTENTIONAL_BLINK = 0.30
