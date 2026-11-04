@@ -4,13 +4,11 @@ venv/
 # Python Cache
 __pycache__/
 *.pyc
+*.pyo
 
-# Datasets (Excluded)
+# Datasets
 mrleyedataset/
 processed_dataset/
-
-# Excluded Results Folders
-results/documentation/
 
 # PyInstaller Build Files
 build/

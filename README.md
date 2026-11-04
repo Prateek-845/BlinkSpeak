@@ -1,18 +1,20 @@
 # BlinkSpeak: Blink to Text Assistive Interface
 
-![Python](https://img.shields.io/badge/Python-3.10-blue?style=for-the-badge&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.1-red?style=for-the-badge&logo=pytorch&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.9--3.11-blue?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.11-red?style=for-the-badge&logo=pytorch&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-green?style=for-the-badge&logo=opencv&logoColor=white)
-![Transformers](https://img.shields.io/badge/HuggingFace-Transformers-orange?style=for-the-badge&logo=huggingface&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Face%20Mesh-blue?style=for-the-badge&logo=google&logoColor=white)
 
 > **"Giving a voice to those who can only speak with their eyes."**
 
-**BlinkSpeak** is a real time assistive technology designed for individuals with motor impairments (such as **ALS** or **Locked-in Syndrome**). It serves as an affordable, software based alternative to expensive eye tracking hardware.
+**BlinkSpeak** is a real-time assistive technology designed for individuals with motor impairments (such as **ALS** or **Locked-in Syndrome**). It serves as an affordable, software-based alternative to expensive eye-tracking hardware.
 
-Using a standard webcam, BlinkSpeak employs a custom **11 layer Convolutional Neural Network (CNN)** to detect voluntary eye blinks, a deterministic state machine to translate them into **Morse Code**, and an **AI Prediction Engine** (GPT-2) to anticipate and auto complete sentences seamlessly.
+Using a standard webcam, BlinkSpeak employs a custom **11-layer Convolutional Neural Network (CNN)** to detect voluntary eye blinks, a deterministic state machine to translate them into **Morse Code**, and a lightweight **hybrid prediction engine** (Trie prefix autocomplete + bigram next-word table) to anticipate and auto-complete sentences in real time.
 
 ---
-## Demo Video - Click the Image
+
+## Demo Video — Click the Image
+
 <p align="center">
   <a href="https://www.youtube.com/watch?v=rXFYb9YvQDY">
     <img src="thumbnail.png" alt="BlinkSpeak Demo Video" width="800">
@@ -23,164 +25,167 @@ Using a standard webcam, BlinkSpeak employs a custom **11 layer Convolutional Ne
 
 ## Key Features
 
-* **Hardware Agnostic:** Works on any standard laptop webcam, no specialized sensors required.
-* **High Accuracy CNN:** Powered by a custom PyTorch model trained on **85,000+ images**, achieving **99.06% validation accuracy**.
-* **Zero Lag Architecture:** Implements threaded background workers for video capture and AI generation, keeping the camera running at a flawless 30+ FPS.
-* **Auditory "Blind Mode" Feedback:** A 3 beep progressive audio system allows users to time their blinks perfectly without ever needing to look at the screen.
-* **AI Smart Prediction:** Uses a hybrid local dictionary and **GPT-2 Large** model to provide real time word suggestions and autocomplete.
-* **Text-to-Speech (TTS):** An asynchronous background audio engine speaks the translated sentences aloud upon command.
+- **Hardware Agnostic:** Works on any standard laptop webcam — no specialized sensors required.
+- **High Accuracy CNN:** Powered by a custom PyTorch model trained on **85,000+ images**, achieving **99.06% validation accuracy**.
+- **Low-Latency Architecture:** Threaded background workers for video capture and word prediction keep the UI responsive with no blocking calls.
+- **Auditory Feedback ("Blind Mode"):** A 3-beep progressive audio system lets users time blinks precisely without looking at the screen.
+- **Instant Word Prediction:** A Trie-based prefix autocomplete (top 2,000 English words) combined with a bigram next-word table provides sub-millisecond suggestions — no large language model required.
+- **Text-to-Speech (TTS):** An asynchronous background audio engine speaks completed sentences aloud on command.
 
 ---
 
 ## System Architecture
 
-The system follows a modular pipeline:
-1. **Input Stream:** Captures video frames continuously in the background.
-2. **Vision Processing:** MediaPipe precise landmark tracking and grayscale ROI extraction.
-3. **Deep Learning:** CNN Binary Classifier identifies "Open" vs. "Closed" eye states.
-4. **Time Encoding:** Measures blink duration against the "Blind Mode" audio cues to determine Intentional Blinks (Dots/Dashes).
-5. **AI Prediction:** Background GPT-2 worker calculates the next word in the sequence.
-6. **Audio/Text Synthesis:** Converts sequences into characters, displays UI, and vocalizes the output.
+```
+Webcam → MediaPipe FaceMesh → Eye ROI → CNN → Blink FSM → Morse → Character → Prediction → TTS
+```
+
+1. **VideoStream:** Captures frames continuously on a background daemon thread.
+2. **Vision Processing:** MediaPipe FaceMesh extracts eye landmarks; `get_eye_roi` crops and `preprocess_eye` converts to a 128×128 grayscale tensor.
+3. **CNN Classifier:** Binary classifier outputs a sigmoid score (0 = closed, 1 = open) for the averaged left+right eye.
+4. **Blink FSM:** Measures eye-closed duration against three thresholds to classify dots, dashes, and AI-accept gestures.
+5. **Morse Decode:** A 3-second open-eye pause commits the current Morse sequence to a character via `morse_dict`.
+6. **BackgroundPredictor:** Runs `SmartPredictor` on a daemon thread — Trie lookup for in-word completion, bigram table for next-word suggestion.
+7. **Audio / TTS:** pygame beeps give real-time blink-duration feedback; pyttsx3 speaks completed sentences.
 
 ---
 
 ## Installation & Setup
 
-### Option 1: Quick Start (Windows Standalone)
-If you just want to use the application without writing code, you can download the compiled `.exe`.
-1. Go to the **Releases** section of this repository.
-2. Download `BlinkSpeak.zip`.
-3. Extract the folder, double click `BlinkSpeak.exe`, and start typing.*
+### Prerequisites
 
-### Option 2: Developer Setup
-If you want to run the raw Python code or contribute to the project:
+- **Python 3.9 – 3.11** (Python 3.12+ has known MediaPipe compatibility issues on Windows)
+- A webcam
 
-#### Prerequisites
-* **Python 3.10** (Crucial for MediaPipe compatibility)
-* Webcam
+### 1. Clone the Repository
 
-#### 1. Clone the Repository
 ```bash
-git clone [https://github.com/Prateek-845/BlinkSpeak.git](https://github.com/Prateek-845/BlinkSpeak.git)
+git clone https://github.com/Prateek-845/BlinkSpeak.git
 cd BlinkSpeak
 ```
-#### 2. Create a Virtual Environment
-It is highly recommended to use a virtual environment to avoid version conflicts.
+
+### 2. Create a Virtual Environment
 
 **Windows:**
+
 ```bash
 py -3.10 -m venv venv
 .\venv\Scripts\activate
 ```
-**Linux/Mac:**
+
+**Linux / macOS:**
+
 ```bash
 python3.10 -m venv venv
 source venv/bin/activate
 ```
-#### 3. Install Dependencies
+
+### 3. Install Dependencies
+
 ```bash
+pip install --upgrade pip
 pip install -r requirements.txt
 ```
-#### 4. Usage
-Run the main application script:
+
+> **GPU users:** Replace the `torch` line in `requirements.txt` with the appropriate CUDA wheel from [pytorch.org](https://pytorch.org/get-started/locally/) for faster CNN inference.
+
+### 4. Run
+
 ```bash
 python main.py
 ```
 
----
+**Expected startup output:**
 
-### Controls & Blink Timings
-The system distinguishes signals based on blink duration. Listen to the background beeps to time your inputs:
-
-| Action | Audio Cue / Duration | Description |
-| :--- | :--- | :--- |
-| **DOT (`.`)** | **1st Beep** (~0.3s) | Open eyes immediately after the first beep. |
-| **DASH (`-`)** | **2nd Beep** (~1.0s) | Hold blink until the second beep, then open. |
-| **ACCEPT AI WORD** | **3rd Beep** (~2.0s) | Hold blink until the third beep to accept the grey AI suggestion. |
-| **CHARACTER PAUSE**| 3.0s Pause | Keep eyes open for 3 seconds to confirm the current Morse sequence. |
-
-**Custom System Commands:**
-* **`[SPACE]`** (`..--`): Adds a space between words.
-* **`[BACKSPACE]`** (`----`): Deletes the last character typed.
-* **`[NEWLINE]`** (`.-.-`): Saves text to `output.txt` and speaks the sentence aloud.
-* **`[CLEAR]`** (`---.`): Wipes the entire current message buffer.
-* **Exit**: Press the `Q` key to safely shut down the application.
-
----
-
-### Project Structure
-```text
-BlinkSpeak/
-├── main.py              # Main application with threaded UI & video stream
-├── vision_utils.py      # MediaPipe & eye ROI processing
-├── audio_utils.py       # Asynchronous TTS & auditory beep feedback
-├── blink_predictor.py   # GPT-2 Large & Dictionary word prediction
-├── morse_dict.py        # Optimized Morse code dictionary mappings
-├── common_words.txt     # English dictionary for rapid autocomplete
-├── requirements.txt     # Project dependencies
-├── dataset_train_tune_codes/ # Source scripts for building the CNN
-└── results/             # Stores the trained model weights (.pth)
+```
+[Vision] CNN model loaded successfully.
+[Dictionary] Loaded top 2000 words into Trie.
+[SmartPredictor] Ready.
+System Ready!
 ```
 
 ---
-## Model Performance & Evaluation
 
-The core visual engine of **BlinkSpeak** is a custom **11 Layer Convolutional Neural Network (CNN)** optimized for binary eye state classification. The model was trained on the **MRL Eye Dataset** (85,000+ near infrared images) and achieved exceptional performance metrics, ensuring reliability for real time communication.
+## Controls & Blink Timings
 
-### Key Metrics
-| Metric | Score | Description |
-| :--- | :--- | :--- |
-| **Test Accuracy** | **99.00%** | Correctly classified 99% of unseen images. |
-| **Validation Accuracy** | **99.06%** | Peak accuracy during hyperparameter tuning. |
-| **AUC Score** | **0.9994** | Near-perfect class separability (1.0 is perfect). |
-| **F1-Score** | **0.9901** | Balanced precision and recall for both open/closed states. |
-| **Inference Speed** | **~30 FPS** | Optimized for real time CPU performance. |
+Signals are classified by how long the eye is held closed. Listen to the beeps:
 
----
+| Action               | Audio Cue          | Hold Duration | Description                                                       |
+| :------------------- | :----------------- | :------------ | :---------------------------------------------------------------- |
+| **DOT (`.`)**        | 1st beep (800 Hz)  | ~0.3 s        | Release immediately after the first beep                          |
+| **DASH (`-`)**       | 2nd beep (800 Hz)  | ~1.2 s        | Hold until the second beep, then release                          |
+| **ACCEPT AI WORD**   | 3rd beep (1200 Hz) | ~2.2 s        | Hold until the third beep to accept the grey suggestion           |
+| **COMMIT CHARACTER** | —                  | 3.0 s open    | Keep eyes open for 3 seconds to decode the current Morse sequence |
 
-### Hyperparameter Optimization
-I conducted an extensive Grid Search to fine-tune the model. The best configuration significantly reduced overfitting:
+**Special commands (Morse sequences):**
 
-* **Architecture:** Custom 11 Layer CNN 
-* **Optimizer:** Adam
-* **Learning Rate:** `0.0001`
-* **Dropout Rate:** `0.4` 
-* **Batch Size:** `64`
+| Command       | Morse  | Effect                                                     |
+| :------------ | :----- | :--------------------------------------------------------- |
+| `[SPACE]`     | `..--` | Insert a space                                             |
+| `[BACKSPACE]` | `----` | Delete last character                                      |
+| `[NEWLINE]`   | `.-.-` | Speak sentence aloud + save to `output.txt` + clear buffer |
+| `[CLEAR]`     | `---.` | Wipe entire message buffer                                 |
 
----
-
-### Confusion Matrix Analysis
-The model demonstrates high resilience to "flickering" (false state changes). Out of **8,490 test samples**, the model made only **85 errors**:
-
-| | **Predicted Closed** | **Predicted Open** |
-| :--- | :---: | :---: |
-| **Actual Closed** | **4136** (True Negatives) | 58 (False Positives) |
-| **Actual Open** | 27 (False Negatives) | **4269** (True Positives) |
-
-> **Insight:** The False Negative rate is extremely low (27/4296), meaning the system rarely misses an intentional blink, which is critical for accurate Morse code typing.
+Press **`Q`** to quit.
 
 ---
 
-### Classification Report
-The model shows no bias towards either class, performing equally well for both open and closed eyes.
+## Project Structure
 
-| Class | Precision | Recall | F1-Score | Support |
-| :--- | :---: | :---: | :---: | :---: |
-| **Closed Eyes** | 0.99 | 0.99 | 0.99 | 4194 |
-| **Open Eyes** | 0.99 | 0.99 | 0.99 | 4296 |
-| **Weighted Avg** | **0.99** | **0.99** | **0.99** | **8490** |
+```text
+BlinkSpeak/
+├── main.py                   # App entry point: VideoStream, Blink FSM, UI loop
+├── vision_utils.py           # ConvNet definition, model loader, eye ROI extraction
+├── audio_utils.py            # Async TTS (pyttsx3) and pygame beep generation
+├── blink_predictor.py        # Trie prefix autocomplete + bigram next-word prediction
+├── morse_dict.py             # Morse code → character/command lookup table
+├── common_words.txt          # Top 2,000 English words (frequency-sorted); top 2,000 used
+├── requirements.txt          # Pinned dependencies
+├── dataset_train_tune_codes/ # CNN training and hyperparameter tuning scripts
+└── results/                  # Trained model weights (.pth) and evaluation outputs
+```
 
 ---
 
-### Performance Visualizations
+## Model Performance
 
-| Accuracy Curve | Loss Curve |
-| :---: | :---: |
+The CNN is an **11-layer network** trained on the **MRL Eye Dataset** (85,000+ near-infrared images) for binary eye-state classification (open / closed).
+
+### Metrics
+
+| Metric              | Score      |
+| :------------------ | :--------- |
+| Test Accuracy       | **99.00%** |
+| Validation Accuracy | **99.06%** |
+| AUC Score           | **0.9994** |
+| F1-Score            | **0.9901** |
+
+### Best Hyperparameters
+
+| Parameter     | Value  |
+| :------------ | :----- |
+| Optimizer     | Adam   |
+| Learning Rate | 0.0001 |
+| Dropout Rate  | 0.4    |
+| Batch Size    | 64     |
+
+### Confusion Matrix (8,490 test samples)
+
+|                   | Predicted Closed | Predicted Open |
+| :---------------- | :--------------: | :------------: |
+| **Actual Closed** |    4136 (TN)     |    58 (FP)     |
+| **Actual Open**   |     27 (FN)      |   4269 (TP)    |
+
+> The very low False Negative count (27 / 4,296) means the system rarely misses an intentional blink — critical for reliable Morse input.
+
+### Training Curves
+
+|                             Accuracy Curve                              |                           Loss Curve                            |
+| :---------------------------------------------------------------------: | :-------------------------------------------------------------: |
 | ![Accuracy](results/tuning_results/best_hyper_model_accuracy_curve.png) | ![Loss](results/tuning_results/best_hyper_model_loss_curve.png) |
 
-> **Note:** The convergence of Training (Blue) and Validation (Orange) lines indicates robust generalization with minimal overfitting.
-
 ---
 
-### License
+## License
+
 This project is open source and available for educational and assistive purposes.
