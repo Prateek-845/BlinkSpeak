@@ -36,9 +36,9 @@ Using a standard webcam, BlinkSpeak employs a custom **11-layer Convolutional Ne
 
 ## System Architecture
 
-```
-Webcam → MediaPipe FaceMesh → Eye ROI → CNN → Blink FSM → Morse → Character → Prediction → TTS
-```
+<p align="center">
+  <img src="Workflow.png" alt="BlinkSpeak End-to-End Workflow" width="850">
+</p>
 
 1. **VideoStream:** Captures frames continuously on a background daemon thread.
 2. **Vision Processing:** MediaPipe FaceMesh extracts eye landmarks; `get_eye_roi` crops and `preprocess_eye` converts to a 128×128 grayscale tensor.
@@ -52,7 +52,7 @@ Webcam → MediaPipe FaceMesh → Eye ROI → CNN → Blink FSM → Morse → Ch
 
 ## Installation & Setup
 
-### Option 1: Standalone Windows Executable *(Recommended)*
+### Option 1: Standalone Windows Executable _(Recommended)_
 
 No Python installation required.
 
@@ -62,6 +62,7 @@ No Python installation required.
 4. Double-click `BlinkSpeak.exe`.
 
 **Package contents:**
+
 ```
 BlinkSpeak/
 ├── BlinkSpeak.exe              # Main executable
@@ -171,11 +172,17 @@ BlinkSpeak/
 
 ---
 
-## Model Performance
+## Model Architecture & Performance
 
-The CNN is an **11-layer network** trained on the **MRL Eye Dataset** (85,000+ near-infrared images) for binary eye-state classification (open / closed).
+The core visual engine of **BlinkSpeak** is a custom **11-layer Convolutional Neural Network (CNN)** trained on the **MRL Eye Dataset** (85,000+ near-infrared images) for binary eye-state classification (open / closed).
 
-### Metrics
+### Network Architecture
+
+<p align="center">
+  <img src="CNN.png" alt="11-Layer CNN Architecture Diagram" width="850">
+</p>
+
+### Key Metrics
 
 | Metric              | Score      |
 | :------------------ | :--------- |
