@@ -140,7 +140,6 @@ Signals are classified by how long the eye is held closed. Listen to the beeps:
 | **DOT (`.`)**        | 1st beep (800 Hz)  | ~0.3 s        | Release immediately after the first beep                          |
 | **DASH (`-`)**       | 2nd beep (800 Hz)  | ~1.2 s        | Hold until the second beep, then release                          |
 | **ACCEPT AI WORD**   | 3rd beep (1200 Hz) | ~2.2 s        | Hold until the third beep to accept the grey suggestion           |
-| **COMMIT CHARACTER** | —                  | 3.0 s open    | Keep eyes open for 3 seconds to decode the current Morse sequence |
 
 **Special commands (Morse sequences):**
 
