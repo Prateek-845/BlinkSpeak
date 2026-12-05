@@ -111,7 +111,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> **GPU users:** Replace the `torch` line in `requirements.txt` with the appropriate CUDA wheel from [pytorch.org](https://pytorch.org/get-started/locally/) for faster CNN inference.
+
 
 ### 4. Run
 
