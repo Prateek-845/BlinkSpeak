@@ -94,21 +94,20 @@ cd BlinkSpeak
 **Windows:**
 
 ```bash
-py -3.10 -m venv venv
-.\venv\Scripts\activate
+py -3.11 -m venv venv
+.\venv\Scripts\activate.ps1
 ```
 
 **Linux / macOS:**
 
 ```bash
-python3.10 -m venv venv
+python3.11 -m venv venv
 source venv/bin/activate
 ```
 
 ### 3. Install Dependencies
 
 ```bash
-pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
